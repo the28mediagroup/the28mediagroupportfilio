@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCAFFOLD // Digital Solutions Portfolio & Storefront</title>
+    <meta name="description" content="Digital contractor portfolio and website storefront with live filtering, search, local database tracker, Add New Website modal, Buy / Inquire modal, and one-click CSV copy for Google Sheets.">
+    <meta property="og:title" content="SCAFFOLD // Digital Solutions Portfolio & Storefront">
+    <meta property="og:description" content="Digital contractor portfolio and website storefront with live filtering, search, local database tracker, Add New Website modal, Buy / Inquire modal, and one-click CSV copy for Google Sheets.">
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for that industrial technical vibe -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            925: '#0b1120',
+                            950: '#060a14',
+                        },
+                        amber: {
+                            450: '#f59e0b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Subtle industrial architectural grid background */
+        .bg-grid-pattern {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1120;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Modal entrance animation */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col bg-grid-pattern selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <!-- Scaffold Geometric Icon -->
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16M8 4v16M16 4v16" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-extrabold tracking-tight text-lg text-white leading-none block">SCAFFOLD</span>
+                    <span class="font-mono text-[10px] tracking-widest text-slate-400 uppercase leading-none">Digital Builds & Storefront</span>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="exportToCSV()" title="Copy spreadsheet-ready CSV for Google Sheets"
+                    class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white hover:border-slate-600 transition-all cursor-pointer">
+                    <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    <span class="hidden sm:inline">Copy for Google Sheets</span>
+                    <span class="sm:hidden">CSV</span>
+                </button>
+
+                <button onclick="openAddModal()"
+                    class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-lg shadow-amber-500/20 transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Add Website</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- Hero Section -->
+        <section class="mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700/80 text-xs font-mono text-amber-400 mb-5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                SYSTEM ONLINE // PORTFOLIO & INVENTORY DB
+            </div>
+            
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                <div class="max-w-2xl">
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+                        Digital infrastructure <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-sky-400">built to ship.</span>
+                    </h1>
+                    <p class="text-slate-400 text-base sm:text-lg leading-relaxed">
+                        A centralized registry and storefront of custom websites, high-converting landing pages, and turnkey digital assets built, deployed, and ready for business.
+                    </p>
+                </div>
+
+                <!-- Live Stats Bar -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 sm:p-4 text-center">
+                        <div id="statTotal" class="text-xl sm:text-2xl font-bold font-mono text-white">0</div>
+                        <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mt-0.5">Total Builds</div>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 sm:p-4 text-center">
+                        <div id="statClient" class="text-xl sm:text-2xl font-bold font-mono text-emerald-400">0</div>
+                        <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mt-0.5">Live Clients</div>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 sm:p-4 text-center">
+                        <div id="statForSale" class="text-xl sm:text-2xl font-bold font-mono text-amber-400">0</div>
+                        <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mt-0.5">For Sale</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters & Search Controls -->
+            <div class="mt-8 p-2 sm:p-3 bg-slate-900/80 border border-slate-800 rounded-2xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                <!-- Filter Pills -->
+                <div class="flex flex-wrap items-center gap-1.5" id="filterButtons">
+                    <button data-filter="all" onclick="setFilter('all')"
+                        class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer">
+                        All Projects
+                    </button>
+                    <button data-filter="client" onclick="setFilter('client')"
+                        class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer">
+                        Client Work
+                    </button>
+                    <button data-filter="for_sale" onclick="setFilter('for_sale')"
+                        class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer">
+                        For Sale
+                    </button>
+                    <button data-filter="template" onclick="setFilter('template')"
+                        class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer">
+                        Templates / Live Demos
+                    </button>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full md:w-72">
+                    <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input id="searchInput" type="text" oninput="renderProjects()" placeholder="Search name, client, stack..."
+                        class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors">
+                </div>
+            </div>
+        </section>
+
+        <!-- Project Showcase Grid -->
+        <section>
+            <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards dynamically injected via JavaScript -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-16 px-4 bg-slate-900/40 border border-dashed border-slate-700 rounded-2xl">
+                <div class="w-12 h-12 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-semibold text-white mb-1">No matching builds found</h3>
+                <p class="text-slate-400 text-sm mb-4">Try adjusting your search or filter, or add a new website to the database.</p>
+                <button onclick="resetFilters()" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition-colors cursor-pointer">
+                    Clear Filters
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/90 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono">
+            <div>&copy; 2026 SCAFFOLD DIGITAL SOLUTIONS. ALL BUILDS STORED LOCALLY.</div>
+            <div class="flex items-center gap-4">
+                <button onclick="resetDatabase()" class="hover:text-amber-400 transition-colors cursor-pointer underline underline-offset-4">
+                    Reset Demo Data
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal: Add New Website -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl shadow-2xl animate-modal my-8">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Add New Website</h2>
+                    <p class="text-xs text-slate-400 font-mono">Saved to browser database & exportable to Sheets</p>
+                </div>
+                <button onclick="closeAddModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="addProjectForm" onsubmit="handleAddProject(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Project Name *</label>
+                        <input required name="name" type="text" placeholder="e.g. Apex Plumbing"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Type / Category *</label>
+                        <input required name="type" type="text" placeholder="e.g. Service Landing Page"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Created At (Platform) *</label>
+                        <input required name="createdAt" type="text" placeholder="e.g. Antigravity" value="Antigravity"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Deployed To (Host) *</label>
+                        <input required name="deployedTo" type="text" placeholder="e.g. GitHub Pages" value="GitHub Pages"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Live URL *</label>
+                    <input required name="url" type="url" placeholder="https://..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Listing Type</label>
+                        <select name="category" id="categorySelect" onchange="togglePriceField()"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+                            <option value="client">Client Work (Live)</option>
+                            <option value="for_sale">For Sale</option>
+                            <option value="template">Template / Live Demo</option>
+                        </select>
+                    </div>
+                    <div id="clientFieldWrapper">
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Client Name</label>
+                        <input name="client" type="text" placeholder="e.g. John Doe"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div id="priceFieldWrapper" class="hidden">
+                        <label class="block text-xs font-mono uppercase text-amber-400 mb-1.5">Asking Price ($)</label>
+                        <input name="price" type="text" placeholder="e.g. $499"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-amber-500/60 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Description *</label>
+                    <textarea required name="description" rows="3" placeholder="Brief summary of features, goals, and build details..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 resize-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="closeAddModal()"
+                        class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition-colors cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-lg shadow-amber-500/20 transition-all cursor-pointer">
+                        Save to Database
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Buy / Inquire -->
+    <div id="inquireModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl animate-modal">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Acquire / Inquire</h2>
+                    <p id="inquireProjectName" class="text-xs text-amber-400 font-mono"></p>
+                </div>
+                <button onclick="closeInquireModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form onsubmit="handleInquireSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Your Name *</label>
+                    <input required type="text" placeholder="Full Name"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Email Address *</label>
+                    <input required type="email" placeholder="you@company.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Message / Customization Needs</label>
+                    <textarea rows="3" placeholder="Tell us about your business or timeline..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 resize-none"></textarea>
+                </div>
+                <button type="submit"
+                    class="w-full py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer">
+                    Send Inquiry
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white shadow-2xl">
+        <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="toastMsg">Notification</span>
+    </div>
+
+    <script>
+        // Storage Key for localStorage
+        const STORAGE_KEY = 'scaffold_websites_db_v1';
+
+        // Default Pre-Loaded Database (Starts with Mikes Delights)
+        const DEFAULT_PROJECTS = [
+            {
+                id: 'proj-mikes-delights',
+                name: 'Mikes Delights',
+                type: 'Food Truck / Catering Landing Page',
+                createdAt: 'Antigravity',
+                deployedTo: 'GitHub Pages',
+                client: 'Mike Smith',
+                url: 'https://the28mediagroup.github.io/mikes-delights/',
+                category: 'client', // 'client', 'for_sale', 'template'
+                statusLabel: 'Live Client Build',
+                price: '',
+                description: 'High-converting landing page built for a local food truck and catering business.',
+                gradient: 'from-amber-600/30 via-orange-900/40 to-slate-900',
+                iconType: 'food'
+            }
+        ];
+
+        // Application State
+        let projects = [];
+        let currentFilter = 'all';
+
+        // Initialize on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProjects();
+            updateFilterStyles();
+            renderProjects();
+        });
+
+        // Load from localStorage or seed default
+        function loadProjects() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    projects = JSON.parse(stored);
+                } else {
+                    projects = [...DEFAULT_PROJECTS];
+                    saveProjects();
+                }
+            } catch (err) {
+                console.error('Failed to load from localStorage:', err);
+                projects = [...DEFAULT_PROJECTS];
+            }
+        }
+
+        function saveProjects() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+            } catch (err) {
+                console.error('Failed to save to localStorage:', err);
+            }
+        }
+
+        // Update Dashboard Stats
+        function updateStats() {
+            document.getElementById('statTotal').textContent = projects.length;
+            document.getElementById('statClient').textContent = projects.filter(p => p.category === 'client').length;
+            document.getElementById('statForSale').textContent = projects.filter(p => p.category === 'for_sale').length;
+        }
+
+        // Filter Management
+        function setFilter(filter) {
+            currentFilter = filter;
+            updateFilterStyles();
+            renderProjects();
+        }
+
+        function resetFilters() {
+            currentFilter = 'all';
+            document.getElementById('searchInput').value = '';
+            updateFilterStyles();
+            renderProjects();
+        }
+
+        function updateFilterStyles() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === currentFilter) {
+                    btn.className = 'filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 shadow shadow-amber-500/20 transition-all cursor-pointer';
+                } else {
+                    btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-all cursor-pointer';
+                }
+            });
+        }
+
+        // Helper: Return SVG Icon for Preview Thumbnail
+        function getThumbnailIcon(type) {
+            if (type === 'food') {
+                return `<svg class="w-10 h-10 text-amber-400 drop-shadow" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25v-1.5m0 1.5c-1.355 0-2.697.056-4.024.166C6.845 8.51 6 9.473 6 10.608v2.513m6-4.87c1.355 0 2.697.055 4.024.165C17.155 8.51 18 9.473 18 10.608v2.513m-3-4.87v-1.5m-6 1.5v-1.5m12 9.75l-1.5.75a3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-1.5-.75M3 20.25h18" />
+                </svg>`;
+            }
+            return `<svg class="w-10 h-10 text-sky-400 drop-shadow" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+            </svg>`;
+        }
+
+        // Render Cards to Grid
+        function renderProjects() {
+            updateStats();
+            const grid = document.getElementById('projectsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            const filtered = projects.filter(p => {
+                const matchesFilter = currentFilter === 'all' || p.category === currentFilter;
+                const searchable = `${p.name} ${p.type} ${p.client} ${p.createdAt} ${p.deployedTo} ${p.description}`.toLowerCase();
+                const matchesSearch = !query || searchable.includes(query);
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(p => {
+                // Status Badge Styling
+                let badgeClass = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+                let statusText = p.statusLabel || 'Live Client Build';
+                if (p.category === 'for_sale') {
+                    badgeClass = 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+                    statusText = 'For Sale';
+                } else if (p.category === 'template') {
+                    badgeClass = 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+                    statusText = 'Live Demo / Template';
+                }
+
+                // Client or Asking Price Row
+                const metaLabel = p.category === 'for_sale' ? 'Asking Price' : 'Client';
+                const metaValue = p.category === 'for_sale'
+                    ? (p.price || 'Make an Offer')
+                    : (p.client || 'Internal / Scaffold');
+                const metaColor = p.category === 'for_sale' ? 'text-amber-400 font-bold' : 'text-slate-200';
+
+                // Optional Buy / Inquire Button
+                const buyBtn = p.category === 'for_sale'
+                    ? `<button onclick="openInquireModal('${escapeHtml(p.name)}')"
+                        class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        Buy / Inquire
+                    </button>`
+                    : '';
+
+                return `
+                <article class="group bg-slate-900/90 border border-slate-800 hover:border-slate-600 rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 shadow-lg">
+                    <!-- Styled Live Preview Thumbnail Placeholder -->
+                    <div class="relative h-44 bg-gradient-to-br ${p.gradient || 'from-sky-900/40 via-slate-800 to-slate-950'} p-5 flex flex-col justify-between border-b border-slate-800/80 overflow-hidden">
+                        <!-- Mini Browser Bar -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-600/80"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-600/80"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-600/80"></span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border ${badgeClass} backdrop-blur-sm">
+                                ${escapeHtml(statusText)}
+                            </span>
+                        </div>
+
+                        <!-- Center Graphic -->
+                        <div class="flex items-center gap-3 z-10">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-950/70 border border-slate-700/80 flex items-center justify-center shadow-inner">
+                                ${getThumbnailIcon(p.iconType)}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-mono text-slate-400 truncate">${escapeHtml(p.url.replace(/^https?:\/\//, ''))}</div>
+                                <div class="text-lg font-extrabold text-white truncate">${escapeHtml(p.name)}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Content -->
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="mb-3">
+                            <span class="inline-block text-[11px] font-mono uppercase tracking-wider text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 rounded-md mb-2">
+                                ${escapeHtml(p.type)}
+                            </span>
+                            <p class="text-sm text-slate-400 leading-relaxed line-clamp-2">
+                                ${escapeHtml(p.description)}
+                            </p>
+                        </div>
+
+                        <!-- Technical Build Specs -->
+                        <div class="mt-auto pt-4 border-t border-slate-800/80 space-y-2 text-xs font-mono">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-500">Created at:</span>
+                                <span class="text-slate-200 truncate">${escapeHtml(p.createdAt)}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-500">Deployed to:</span>
+                                <span class="text-slate-200 truncate">${escapeHtml(p.deployedTo)}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-500">${metaLabel}:</span>
+                                <span class="${metaColor} truncate">${escapeHtml(metaValue)}</span>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="mt-5 flex items-center gap-2.5">
+                            <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer"
+                                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-700 border border-slate-700 transition-colors">
+                                <span>Visit Live Site</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                </svg>
+                            </a>
+                            ${buyBtn}
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // Escape HTML helper to prevent XSS
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Add Website Modal Controls
+        function openAddModal() {
+            document.getElementById('addModal').classList.remove('hidden');
+            document.getElementById('addModal').classList.add('flex');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.add('hidden');
+            document.getElementById('addModal').classList.remove('flex');
+            document.getElementById('addProjectForm').reset();
+            togglePriceField();
+        }
+
+        function togglePriceField() {
+            const category = document.getElementById('categorySelect').value;
+            const clientWrap = document.getElementById('clientFieldWrapper');
+            const priceWrap = document.getElementById('priceFieldWrapper');
+            if (category === 'for_sale') {
+                clientWrap.classList.add('hidden');
+                priceWrap.classList.remove('hidden');
+            } else {
+                clientWrap.classList.remove('hidden');
+                priceWrap.classList.add('hidden');
+            }
+        }
+
+        function handleAddProject(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = new FormData(form);
+            const category = data.get('category');
+
+            let statusLabel = 'Live Client Build';
+            let gradient = 'from-sky-900/40 via-slate-800 to-slate-950';
+            if (category === 'for_sale') {
+                statusLabel = 'For Sale';
+                gradient = 'from-amber-600/25 via-slate-800 to-slate-950';
+            } else if (category === 'template') {
+                statusLabel = 'Live Demo / Template';
+                gradient = 'from-indigo-600/25 via-slate-800 to-slate-950';
+            }
+
+            const newProject = {
+                id: 'proj-' + Date.now(),
+                name: data.get('name').trim(),
+                type: data.get('type').trim(),
+                createdAt: data.get('createdAt').trim(),
+                deployedTo: data.get('deployedTo').trim(),
+                client: data.get('client').trim(),
+                price: data.get('price').trim(),
+                url: data.get('url').trim(),
+                category: category,
+                statusLabel: statusLabel,
+                description: data.get('description').trim(),
+                gradient: gradient,
+                iconType: 'web'
+            };
+
+            projects.unshift(newProject);
+            saveProjects();
+            renderProjects();
+            closeAddModal();
+            showToast(`Added "${newProject.name}" to your database!`, 'success');
+        }
+
+        // Inquire Modal Controls
+        function openInquireModal(projectName) {
+            document.getElementById('inquireProjectName').textContent = `RE: ${projectName}`;
+            document.getElementById('inquireModal').classList.remove('hidden');
+            document.getElementById('inquireModal').classList.add('flex');
+        }
+
+        function closeInquireModal() {
+            document.getElementById('inquireModal').classList.add('hidden');
+            document.getElementById('inquireModal').classList.remove('flex');
+        }
+
+        function handleInquireSubmit(e) {
+            e.preventDefault();
+            e.target.reset();
+            closeInquireModal();
+            showToast('Inquiry sent! We will reach out shortly.', 'success');
+        }
+
+        // Export to CSV (Google Sheets Ready)
+        function exportToCSV() {
+            const headers = ['Name', 'Type', 'Status', 'Created At', 'Deployed To', 'Client', 'Price', 'URL', 'Description'];
+            const rows = projects.map(p => [
+                p.name, p.type, p.statusLabel, p.createdAt, p.deployedTo, p.client || '', p.price || '', p.url, p.description
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
+
+            const csvText = [headers.join(','), ...rows].join('\n');
+
+            const textArea = document.createElement('textarea');
+            textArea.value = csvText;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('CSV copied! Paste directly into Google Sheets.', 'info');
+            } catch (err) {
+                showToast('Could not copy CSV to clipboard.', 'error');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Reset Database
+        function resetDatabase() {
+            localStorage.removeItem(STORAGE_KEY);
+            loadProjects();
+            resetFilters();
+            showToast('Database reset to default.', 'info');
+        }
+
+        // Custom Toast Notification
+        let toastTimer;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const dot = document.getElementById('toastDot');
+            const msg = document.getElementById('toastMsg');
+
+            msg.textContent = message;
+            dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + 
+                (type === 'success' ? 'bg-emerald-400' : type === 'info' ? 'bg-sky-400' : 'bg-amber-400');
+
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3200);
+        }
+    </script>
+</body>
+</html>

@@ -1,11 +1,2 @@
-<div align="center">
-
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-
-  <h1>Built with AI Studio</h2>
-
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+# scaffold-portfolio
+ The 28 Media Groups Prtfolio and website storefront for single-file HTML application for Scaffold, a modern dark-slate digital contractor portfolio &amp; website storefront with live filtering and search built-in database tracker with local storage a "Add New Website, Buy / Inquire modal, and a one click CSV copy for Google sheets
